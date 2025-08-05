@@ -26,10 +26,11 @@ Preferred communication style: Simple, everyday language.
 - **Development**: Hot reloading with Vite integration in development mode
 
 ### Data Storage Solutions
-- **Database**: PostgreSQL with Neon serverless connection pooling
+- **Database**: MySQL with local connection pooling (converted from PostgreSQL for Android KSWEB deployment)
 - **ORM**: Drizzle ORM for type-safe database operations and schema management
-- **Session Storage**: PostgreSQL-backed session store using connect-pg-simple
+- **Session Storage**: MySQL-backed session store using connect-pg-simple
 - **Schema**: Comprehensive relational design with users, students, terms, subjects, and grades
+- **Mobile Deployment**: Configured for KSWEB Android server environment with offline capability
 
 ### Authentication and Authorization
 - **Provider**: Replit OIDC (OpenID Connect) integration
