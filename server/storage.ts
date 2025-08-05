@@ -132,18 +132,28 @@ export class DatabaseStorage implements IStorage {
 
   // Subject operations
   async getSubjects(): Promise<SubjectWithTeacher[]> {
-    return await db
+    const results = await db
       .select()
       .from(subjects)
       .leftJoin(users, eq(subjects.teacherId, users.id));
+    
+    return results.map(row => ({
+      ...row.subjects,
+      teacher: row.users
+    }));
   }
 
   async getSubjectsByTeacher(teacherId: string): Promise<SubjectWithTeacher[]> {
-    return await db
+    const results = await db
       .select()
       .from(subjects)
       .leftJoin(users, eq(subjects.teacherId, users.id))
       .where(eq(subjects.teacherId, teacherId));
+    
+    return results.map(row => ({
+      ...row.subjects,
+      teacher: row.users
+    }));
   }
 
   async createSubject(subject: InsertSubject): Promise<Subject> {
@@ -166,11 +176,19 @@ export class DatabaseStorage implements IStorage {
       query = query.where(and(eq(grades.studentId, studentId), eq(grades.termId, termId)));
     }
 
-    return await query.orderBy(desc(grades.date));
+    const results = await query.orderBy(desc(grades.date));
+    
+    return results.map(row => ({
+      ...row.grades,
+      student: row.students!,
+      subject: row.subjects!,
+      term: row.terms!,
+      teacher: row.users!
+    }));
   }
 
   async getGradesByTeacher(teacherId: string): Promise<GradeWithDetails[]> {
-    return await db
+    const results = await db
       .select()
       .from(grades)
       .leftJoin(students, eq(grades.studentId, students.id))
@@ -179,6 +197,14 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(grades.teacherId, users.id))
       .where(eq(grades.teacherId, teacherId))
       .orderBy(desc(grades.date));
+    
+    return results.map(row => ({
+      ...row.grades,
+      student: row.students!,
+      subject: row.subjects!,
+      term: row.terms!,
+      teacher: row.users!
+    }));
   }
 
   async createGrade(grade: InsertGrade): Promise<Grade> {
@@ -209,7 +235,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTermGrades(termId: string): Promise<GradeWithDetails[]> {
-    return await db
+    const results = await db
       .select()
       .from(grades)
       .leftJoin(students, eq(grades.studentId, students.id))
@@ -218,6 +244,14 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(grades.teacherId, users.id))
       .where(eq(grades.termId, termId))
       .orderBy(students.studentId, subjects.name);
+    
+    return results.map(row => ({
+      ...row.grades,
+      student: row.students!,
+      subject: row.subjects!,
+      term: row.terms!,
+      teacher: row.users!
+    }));
   }
 }
 
